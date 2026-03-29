@@ -123,14 +123,11 @@ LangChain MCP Adapters 文档说明，客户端配置中 `http` 和 `streamable_
 - 不使用 `requirements.txt`
 - 代码按 PEP 8 风格组织
 
-## 9. 建议交付步骤
+## 9. 自动化测试
 
-1. 初始化 Git 仓库并推送 GitHub
-2. 跑通一次 `docker compose up`
-3. 执行一次文档摄入
-4. 跑一次徒步网站场景
-5. 提交 GitHub 链接和 LangSmith Trace 链接
-
+```bash
+docker compose run --rm app python -m pytest tests/test_hiking_e2e.py -q
+```
 
 ## 10. 徒步路线网站专项能力
 
