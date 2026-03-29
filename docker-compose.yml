@@ -1,0 +1,37 @@
+services:
+  chroma:
+    image: chromadb/chroma:latest
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/data
+
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["devmate-mcp-server", "--config", "config.toml"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - chroma
+      - mcp-server
+    command: [
+      "devmate",
+      "--config",
+      "config.toml",
+      "--message",
+      "我想构建一个展示附近徒步路线的网站项目。"
+    ]
+    volumes:
+      - ./:/app
+
+volumes:
+  chroma_data:
