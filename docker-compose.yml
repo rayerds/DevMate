@@ -15,14 +15,28 @@ services:
       - "8000:8000"
     volumes:
       - ./:/app
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; s=socket.create_connection(('127.0.0.1', 8000), 2); s.close()",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
 
   app:
     build:
       context: .
       dockerfile: Dockerfile
     depends_on:
-      - chroma
-      - mcp-server
+      chroma:
+        condition: service_started
+      mcp-server:
+        condition: service_healthy
     command: [
       "devmate",
       "--config",

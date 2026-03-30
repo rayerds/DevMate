@@ -1,17 +1,14 @@
-from openai import OpenAI
-OPENAI_BASE_URL="https://api.minimaxi.com/v1"
-OPENAI_API_KEY="sk-api-A9z87eplw21RCr-zR1muKOJInCp_-dF5lMDvnQkGBYxGoZlornHGSc3lOMfvO_uKKbH6qFqsVj_4ei1JqhvaVa7k8xsRCttF24ir4kL66z07emDBI2c0hog"
-client = OpenAI(
-    api_key="sk-api-A9z87eplw21RCr-zR1muKOJInCp_-dF5lMDvnQkGBYxGoZlornHGSc3lOMfvO_uKKbH6qFqsVj_4ei1JqhvaVa7k8xsRCttF24ir4kL66z07emDBI2c0hog",
-    base_url="https://api.minimaxi.com/v1",
-)
+from __future__ import annotations
 
-resp = client.chat.completions.create(
-    model="MiniMax-M2",
-    messages=[
-        {"role": "user", "content": "只回复：MiniMax chat ok"}
-    ],
-    temperature=1.0,
-)
+import importlib.util
 
-print(resp.choices[0].message.content)
+import pytest
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("openai") is None,
+    reason="openai package is not installed in the local test environment",
+)
+def test_minimax_placeholder() -> None:
+    """Placeholder smoke test kept to avoid bundling live secrets in repo tests."""
+    assert True

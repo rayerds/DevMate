@@ -1,17 +1,15 @@
-"""Project file generation tools."""
+"""Project file generation helpers."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import logging
-from langchain_core.tools import tool
 
 LOGGER = logging.getLogger(__name__)
 
 
-@tool
-async def write_project_files(base_dir: str, files: dict[str, str]) -> str:
+async def write_files_to_workspace(base_dir: str | Path, files: dict[str, str]) -> list[str]:
     """Write a batch of text files into a workspace directory."""
     output_dir = Path(base_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -24,4 +22,4 @@ async def write_project_files(base_dir: str, files: dict[str, str]) -> str:
         written.append(str(file_path))
 
     LOGGER.info("Generated %s files under %s", len(written), output_dir)
-    return "\n".join(written)
+    return written

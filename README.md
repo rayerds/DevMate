@@ -30,6 +30,19 @@ docs/
 workspace/
 ```
 
+
+## 0. Deep Agents 集成说明
+
+项目现在优先支持 Deep Agents 运行模式：
+
+- 使用 Deep Agents 内置文件系统工具，而不是自定义 `write_project_files` 之类工具
+- 使用 `FilesystemBackend(root_dir=workspace)` 让 Agent 直接在工作区读写文件
+- 使用 `.skills/<skill-name>/SKILL.md` 目录结构接入 Deep Agents Skills
+- LangSmith 中会更容易看到单个主 trace 下的 planning / filesystem / external tool 调用
+
+当 `config.toml` 中 `[deepagents].enabled = true` 时，普通请求会优先走 Deep Agents。
+若本地还未安装 `deepagents` 依赖，运行时会明确报错提示。
+
 ## 1. 环境初始化
 
 ```bash

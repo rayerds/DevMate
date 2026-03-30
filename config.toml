@@ -19,7 +19,7 @@ max_results = 5
 
 [langsmith]
 langchain_tracing_v2 = true
-langchain_api_key = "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"
+langchain_api_key = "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"
 project = "devmate"
 endpoint = "https://api.smith.langchain.com"
 
@@ -37,3 +37,7 @@ chunk_overlap = 120
 
 [workspace]
 output_dir = "workspace"
+
+
+[deepagents]
+enabled = true

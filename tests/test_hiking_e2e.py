@@ -75,16 +75,6 @@ async def test_hiking_flow_calls_tools_and_generates_files(monkeypatch, app_conf
         tool_calls.append(f"search_knowledge_base:{payload['query']}")
         return "Use consistent cards, summary stats, and simple file structure."
 
-    def fake_write_project_files(payload):
-        tool_calls.append("write_project_files")
-        base_dir = Path(payload["base_dir"])
-        base_dir.mkdir(parents=True, exist_ok=True)
-        for relative_path, content in payload["files"].items():
-            file_path = base_dir / relative_path
-            file_path.parent.mkdir(parents=True, exist_ok=True)
-            file_path.write_text(content, encoding="utf-8")
-        return "ok"
-
     monkeypatch.setattr(
         "devmate.agent.KnowledgeBaseSearcher",
         lambda config: object(),
@@ -95,7 +85,6 @@ async def test_hiking_flow_calls_tools_and_generates_files(monkeypatch, app_conf
         return [
             FakeTool("search_web", fake_search_web),
             FakeTool("search_knowledge_base", fake_search_knowledge_base),
-            FakeTool("write_project_files", fake_write_project_files),
         ]
 
     monkeypatch.setattr(agent, "_build_tools", fake_build_tools)
@@ -104,7 +93,6 @@ async def test_hiking_flow_calls_tools_and_generates_files(monkeypatch, app_conf
 
     assert any(call.startswith("search_web:") for call in tool_calls)
     assert any(call.startswith("search_knowledge_base:") for call in tool_calls)
-    assert "write_project_files" in tool_calls
 
     output_dir = Path(response["output_dir"])
     assert output_dir.exists()
@@ -123,6 +111,9 @@ async def test_hiking_flow_calls_tools_and_generates_files(monkeypatch, app_conf
     assert "nearby-btn" in app_js
     assert "sort-btn" in app_js
     assert "Web search summary" in readme
+
+    assert any(event["step"] == "search_web" for event in response["trace"])
+    assert any(event["step"] == "write_workspace" for event in response["trace"])
 
     log_text = caplog.text
     assert "calling search_web" in log_text

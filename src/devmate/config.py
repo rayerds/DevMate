@@ -44,10 +44,20 @@ class LangSmithConfig(BaseModel):
     project: str = Field(default="devmate")
     endpoint: str = Field(default="https://api.smith.langchain.com")
 
+    @property
+    def tracing_enabled(self) -> bool:
+        return bool(self.langchain_tracing_v2)
+
 
 class SkillsConfig(BaseModel):
     skills_dir: str = Field(default=".skills")
     auto_save: bool = Field(default=True)
+
+
+class DeepAgentsConfig(BaseModel):
+    enabled: bool = Field(default=True)
+    timeout_seconds: int = Field(default=200)
+    max_model_steps: int = Field(default=18)
 
 
 class RagConfig(BaseModel):
@@ -68,6 +78,7 @@ class AppConfig(BaseModel):
     search: SearchConfig
     langsmith: LangSmithConfig
     skills: SkillsConfig
+    deepagents: DeepAgentsConfig = Field(default_factory=DeepAgentsConfig)
     rag: RagConfig
     workspace: WorkspaceConfig
 
@@ -83,12 +94,25 @@ def load_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> AppConfig:
 
 
 def config_to_env(config: AppConfig) -> dict[str, str]:
-    """Expose observability values as environment variables."""
+    """Expose observability values as environment variables.
+
+    Set both the legacy LANGCHAIN_* variables and the current LANGSMITH_*
+    variables so tracing works across SDK versions.
+    """
+    tracing_value = str(config.langsmith.tracing_enabled).lower()
+    api_key = config.langsmith.langchain_api_key
+    project = config.langsmith.project
+    endpoint = config.langsmith.endpoint
     return {
-        "LANGCHAIN_TRACING_V2": str(config.langsmith.langchain_tracing_v2).lower(),
-        "LANGCHAIN_API_KEY": config.langsmith.langchain_api_key,
-        "LANGCHAIN_PROJECT": config.langsmith.project,
-        "LANGCHAIN_ENDPOINT": config.langsmith.endpoint,
+        "LANGCHAIN_TRACING_V2": tracing_value,
+        "LANGCHAIN_API_KEY": api_key,
+        "LANGCHAIN_PROJECT": project,
+        "LANGCHAIN_ENDPOINT": endpoint,
+        "LANGSMITH_TRACING": tracing_value,
+        "LANGSMITH_API_KEY": api_key,
+        "LANGSMITH_PROJECT": project,
+        "LANGSMITH_ENDPOINT": endpoint,
+        "LANGCHAIN_CALLBACKS_BACKGROUND": "false",
     }
 
 
